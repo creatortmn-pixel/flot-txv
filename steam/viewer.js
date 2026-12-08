@@ -33,11 +33,19 @@ async function showInstallation() {
   installation.position.sub(center);
   scene.add(installation);
 
-  const pmrem = new PMREMGenerator(renderer);
-  const studio = new RoomEnvironment(renderer);
-  scene.environment = pmrem.fromScene(studio, 0.08).texture;
-  studio.dispose();
-  pmrem.dispose();
+  let environment;
+
+  function updateEnvironment() {
+    environment?.dispose();
+    const pmrem = new PMREMGenerator(renderer);
+    const studio = new RoomEnvironment(renderer);
+    environment = pmrem.fromScene(studio, 0.08);
+    scene.environment = environment.texture;
+    studio.dispose();
+    pmrem.dispose();
+  }
+
+  updateEnvironment();
 
   const key = new DirectionalLight(0xfff4e5, 1.35);
   key.position.set(3, 7, 5);
@@ -51,6 +59,11 @@ async function showInstallation() {
   controls.maxDistance = radius * 20;
   let needsRender = true;
   let fitDistance;
+
+  canvas.addEventListener('webglcontextrestored', () => {
+    updateEnvironment();
+    needsRender = true;
+  });
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
