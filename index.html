@@ -12,17 +12,7 @@ html,body{background:#050505;color:#fbebd8;font-family:"Mont",-apple-system,"Seg
 #room{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #gl{position:absolute;inset:0;width:1920px;height:1080px;display:block}
-#cap{position:absolute;left:50%;top:var(--cap-top);width:min(92vw,1040px);text-align:center;opacity:0;pointer-events:none}
-#nums{display:flex;justify-content:center;gap:clamp(16px,5vw,70px);text-shadow:0 2px 8px rgba(0,0,0,.85)}
-#nums:not(:empty){margin-bottom:14px}
-.stat-value{font-size:clamp(26px,4vw,68px);line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums;color:#dfd2c4}
-.stat-label{margin-top:5px;font-size:clamp(10px,1vw,15px);font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#c9bbae}
-.kicker{display:inline-flex;align-items:center;gap:clamp(6px,1.3vw,18px);font-size:clamp(10px,1.1vw,16px);font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ffb15c;margin-bottom:10px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
-.kicker:before,.kicker:after{content:"";flex:none;width:clamp(12px,3vw,46px);height:1px;background:linear-gradient(90deg,transparent,#ff7e4a)}
-.kicker:after{transform:scaleX(-1)}
-.title{font-size:clamp(25px,3.6vw,54px);line-height:1.08;font-weight:800;letter-spacing:-.01em;margin:0 auto 10px;background:linear-gradient(180deg,#fff4e6 0%,#ffd29a 55%,#ff9a5a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(0,0,0,.9))}
-.text{font-size:clamp(14px,1.6vw,23px);line-height:1.42;font-weight:500;color:#fbebd8;max-width:820px;margin:0 auto;text-shadow:0 2px 6px #000,0 0 18px #000}
-.text b{color:#ffc387;font-weight:600}
+#cap{position:absolute;left:50%;top:var(--cap-top);width:min(90vw,860px);text-align:center;text-wrap:balance;opacity:0;pointer-events:none;font-size:clamp(17px,2.6vw,34px);line-height:1.35;font-weight:500;text-shadow:0 2px 6px #000,0 0 18px #000}
 #bar{position:fixed;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7e4a,#ffb15c)}
 #hint{position:fixed;right:4vw;bottom:34px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d9c6b0;z-index:5;text-align:center;transition:opacity .4s}
@@ -36,7 +26,7 @@ html,body{background:#050505;color:#fbebd8;font-family:"Mont",-apple-system,"Seg
 </style>
 </head>
 <body>
-<div id="view"><video id="room" src="media/room.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas></div><div id="cap"><div id="cap-heading"></div><div id="nums"></div><div class="text"></div></div></div>
+<div id="view"><video id="room" src="media/room.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas></div><p id="cap"></p></div>
 <div id="brand"><img src="media/oil-resource-sign.png" alt="" width="144" height="144"><span>Оил Ресурс</span></div>
 <div id="load">загрузка 0%</div>
 <div id="hint">Крутите вниз<span></span></div>
@@ -48,16 +38,16 @@ import * as THREE from 'three';
 
 const FRAMES=879, FPS=12, DUR=FRAMES/FPS;
 const CAPS=[
- {t0:0,t1:7.5,k:"Проблема",title:"Трудноизвлекаемые запасы",text:"Традиционные запасы истощаются. Пар, химия и полимеры <b>не достают до глубоких пластов</b> — целые залежи остаются нетронутыми."},
- {t0:7.5,t1:12,k:"Решение",title:"Технология ТХВ",text:"В центре — <b>Флот ТХВ</b> с генератором сверхкритической воды."},
- {t0:12,t1:23,k:"Порог сверхкритического состояния воды",nums:[{v:374,u:"°C",l:"температура"},{v:22.1,d:1,u:"МПа",l:"давление ≈ 218 атм"}],text:"Сверхкритическая вода — не просто горячий пар, а <b>мощный растворитель органики</b>."},
- {t0:23,t1:30,k:"Флот ТХВ",title:"Наземный и скважинный комплексы",text:"Водоподготовка удаляет <b>соли и кислород</b>, затем вода подаётся на генератор."},
- {t0:30,t1:36,k:"Генератор",nums:[{v:400,u:"°C",l:"температура"},{v:35,pre:"до",u:"МПа",l:"давление ≈ 350 атм"}],text:"Теплоноситель идёт к скважине по <b>теплоизолированному паропроводу</b>."},
- {t0:36,t1:40.5,k:"Разработка НТЦ",title:"Охлаждающая проставка",text:"Защищает оголовок от перегрева — подходят <b>стандартные скважины</b>."},
- {t0:40.5,t1:45,k:"Внутрискважинное оборудование",title:"ТЛТ · пакер · термокомпенсаторы",text:"Доставка теплоносителя в пласт <b>с сохранением требуемых параметров</b>."},
- {t0:45,t1:54,k:"Чем это лучше пара",title:"Плотность и вязкость нефти снижаются необратимо",text:"Пар даёт лишь временный эффект. Сверхкритическая вода запускает десорбцию тяжёлых фракций, вытеснение лёгкими фракциями и CO₂, акватермолиз."},
- {t0:54,t1:62.5,k:"Результат",nums:[{v:60,pre:"до",u:"%",l:"прирост извлечения на незрелом керогене"}],text:"Срок службы скважин продлевается <b>на годы</b>. Подтверждено исследованиями <b>Сколтеха и КФУ</b>."},
- {t0:62.5,t1:DUR+1,k:"Флот ТХВ — Оил Ресурс",title:"Делаем трудноизвлекаемые запасы доступными",text:"Готовое решение: комплексная нефтесервисная услуга и инжиниринг."}
+ {t0:0,t1:8.5,text:"Остаточные запасы традиционной нефти огромны. В Поволжье и Западной Сибири остается от 70 до 90% нефти."},
+ {t0:8.5,t1:14,text:"Технология термохимического воздействия (ТТХВ)."},
+ {t0:14,t1:26.5,text:"Перегретый пар и сверхкритическая вода. До 550 °C и 55 МПа на устье скважины."},
+ {t0:26.5,t1:37,text:"Флот ТТХВ генерирует рабочие агенты на поверхности."},
+ {t0:37,t1:49,text:"Теплоноситель уходит в пласт на глубину до 4000 метров."},
+ {t0:49,t1:55,text:"В пласте запускается внутрипластовый каталитический ретортинг."},
+ {t0:55,t1:62,text:"Коллектор становится гидрофильным, проницаемость растет."},
+ {t0:62,t1:66.5,text:"Вязкость и плотность нефти снижаются необратимо."},
+ {t0:66.5,t1:70.5,text:"Коэффициент извлечения нефти от 60%."},
+ {t0:70.5,t1:DUR,text:"Готовое решение с нефтесервисом и инжинирингом. Мы делаем трудноизвлекаемые запасы доступными."}
 ];
 
 const stage=document.getElementById('stage');
@@ -131,32 +121,14 @@ function showFrame(i){if(i===last)return;const im=nearest(i);if(!im)return;if(im
  avgX.drawImage(im,0,0,4,4);const d=avgX.getImageData(0,0,4,4).data;let r=0,g=0,b=0;for(let k=0;k<64;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2]}
  glowCol.setRGB(r/4080,g/4080,b/4080)}
 
-const numsEl=document.getElementById('nums');let stats=null,values=[];
-const fmt=(v,d)=>v.toFixed(d).replace('.',',');
-function updateNums(c,t){
- const next=c?.nums||null;
- if(next!==stats){
-  stats=next;
-  numsEl.innerHTML=stats?stats.map(n=>`<div><div class="stat-value"></div><div class="stat-label">${n.l}</div></div>`).join(''):'';
-  values=numsEl.querySelectorAll('.stat-value');
- }
- if(!stats)return;
- const len=c.t1-c.t0,p=Math.min(1,(t-c.t0)/Math.min(2.5,len*.4)),e=1-Math.pow(1-p,3);
- stats.forEach((n,i)=>{
-  const str=(n.pre?n.pre+' ':'')+fmt(n.v*e,n.d||0)+(/^[°%]/.test(n.u)?'':' ')+n.u;
-  if(values[i].textContent!==str)values[i].textContent=str;
- });
-}
-
 // captions
-const capEl=document.getElementById('cap'),capHeading=document.getElementById('cap-heading'),capText=capEl.querySelector('.text');
+const capEl=document.getElementById('cap');
 let activeCap=null;
 const clamp01=x=>Math.max(0,Math.min(1,x));
 function updateCap(c,t){
  if(c!==activeCap){
   activeCap=c;
-  capHeading.innerHTML=c?`<div class="kicker">${c.k}</div>`+(c.title?`<div class="title">${c.title}</div>`:''):'';
-  capText.innerHTML=c?.text||'';
+  capEl.textContent=c?.text||'';
  }
  if(!c){capEl.style.opacity=0;return}
  const end=Math.min(c.t1,(FRAMES-1)/FPS);
@@ -179,7 +151,7 @@ document.addEventListener('visibilitychange',playRoom);
 function tick(){requestAnimationFrame(tick);
  cur+=(target-cur)*.12;if(Math.abs(target-cur)<.01)cur=target;
  const t=cur/FPS,c=CAPS.find(c=>t>=c.t0&&t<c.t1);
- showFrame(Math.round(cur));updateNums(c,t);updateCap(c,t);
+ showFrame(Math.round(cur));updateCap(c,t);
  glowMat.uniforms.col.value.lerp(glowCol,.15);glowMat.uniforms.amt.value=tvMat.uniforms.ready.value*.2;
  renderer.clear();renderer.render(bgScene,ortho);renderer.render(fgScene,ortho)}
 tick();
