@@ -9,8 +9,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#050505;color:#fbebd8;font-family:"Mont",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #view{position:fixed;inset:0;overflow:hidden;background:#000}
+#room{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #gl{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+#nums{position:absolute;top:66%;left:0;right:0;display:flex;justify-content:center;gap:88px;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.75)}
+.stat-value{font-size:78px;line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums;color:#dfd2c4}
+.stat-label{margin-top:10px;font-size:17px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#c9bbae}
 #cap{position:absolute;left:50%;bottom:64px;width:1240px;margin-left:-620px;text-align:center}
 #cap>*{opacity:0;transform:translateY(22px);filter:blur(8px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1),filter .8s ease}
 #cap.on>*{opacity:1;transform:none;filter:none}
@@ -35,19 +39,15 @@ html,body{background:#050505;color:#fbebd8;font-family:"Mont",-apple-system,"Seg
 </style>
 </head>
 <body>
-<div id="view"><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas><div id="cap"></div></div></div>
+<div id="view"><video id="room" src="media/room.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas><div id="nums"></div><div id="cap"></div></div></div>
 <div id="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#f5a400"><polygon points="4,60 15,60 18,30 7,34"/><polygon points="22,60 33,60 37,16 26,21"/><polygon points="40,60 51,60 56,2 45,8"/></g></svg><span>Оил Ресурс</span></div>
 <div id="load">загрузка 0%</div>
 <div id="hint">Крутите вниз<span></span></div>
 <div id="bar"><i></i></div>
 <div id="scroll"></div>
-<video id="room" src="media/room.mp4" muted loop playsinline autoplay preload="auto" style="display:none"></video>
 <script type="importmap">{"imports":{"three":"./js/three/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {TTFLoader} from './js/three/TTFLoader.js';
-import {Font} from './js/three/FontLoader.js';
-import {TextGeometry} from './js/three/TextGeometry.js';
 
 const FRAMES=879, FPS=12, DUR=FRAMES/FPS;
 const CAPS=[
@@ -71,7 +71,7 @@ renderer.autoClear=false;
 const ortho=new THREE.OrthographicCamera(0,1920,1080,0,-10,10);
 const VS=`varying vec2 vUv;varying vec2 vPix;void main(){vUv=uv;vPix=vec2(position.x,1080.-position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 function quad(mat,x0,y0,x1,y1,order){const g=new THREE.PlaneGeometry(x1-x0,y1-y0);g.translate((x0+x1)/2,1080-(y0+y1)/2,0);const m=new THREE.Mesh(g,mat);m.renderOrder=order||0;return m}
-const bgScene=new THREE.Scene(),fgScene=new THREE.Scene(),txtScene=new THREE.Scene();
+const bgScene=new THREE.Scene(),fgScene=new THREE.Scene();
 
 const video=document.getElementById('room');
 const vtex=new THREE.VideoTexture(video);
@@ -130,74 +130,46 @@ function showFrame(i){if(i===last)return;const im=nearest(i);if(!im)return;if(im
  avgX.drawImage(im,0,0,4,4);const d=avgX.getImageData(0,0,4,4).data;let r=0,g=0,b=0;for(let k=0;k<64;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2]}
  glowCol.setRGB(r/4080,g/4080,b/4080)}
 
-// 3D numbers in front of the people
-const persp=new THREE.PerspectiveCamera(30,16/9,10,8000);
-const D=540/Math.tan(THREE.MathUtils.degToRad(15));persp.position.set(0,0,D);
-txtScene.add(new THREE.AmbientLight(0xffffff,.5));
-const key=new THREE.DirectionalLight(0xfff1e0,1.8);key.position.set(-400,600,1400);txtScene.add(key);
-const back=new THREE.PointLight(0x9fd8ff,4,0,0);back.position.set(0,700,-900);txtScene.add(back);
-const SIZE=128,NZ=320,NUM_Y=790;
-const faceMat=new THREE.ShaderMaterial({transparent:true,uniforms:{op:{value:1}},
- vertexShader:`varying float vy;varying vec3 vn;void main(){vy=position.y;vn=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform float op;varying float vy;varying vec3 vn;void main(){float t=clamp(vy/${(SIZE*0.74).toFixed(2)},0.,1.);
-  vec3 c=mix(vec3(1.,.42,.22),vec3(1.,.86,.62),smoothstep(0.,1.,t));c=mix(c,vec3(1.,.97,.9),smoothstep(.82,1.,t)*.6);
-  float l=.75+.35*max(dot(normalize(vn),normalize(vec3(-.3,.5,1.))),0.);gl_FragColor=vec4(c*l,op);}`});
-const sideMat=new THREE.MeshStandardMaterial({color:0x8a3216,metalness:.75,roughness:.3,transparent:true});
-const lblMat=new THREE.MeshBasicMaterial({color:0xfbebd8,transparent:true});
-const numGroup=new THREE.Group();txtScene.add(numGroup);
-const persY=y=>(540-y)*(D-NZ)/D;numGroup.position.set(0,persY(NUM_Y),NZ);
-let font=null;const gcache=new Map();
-function geo(str,size,depth){const k=str+'|'+size;if(gcache.has(k))return gcache.get(k);
- const g=new TextGeometry(str,{font,size,height:depth,curveSegments:6,bevelEnabled:depth>4,bevelThickness:3,bevelSize:2,bevelSegments:3});
- g.computeBoundingBox();if(gcache.size>400){const f=gcache.keys().next().value;gcache.get(f).dispose();gcache.delete(f)}gcache.set(k,g);return g}
-new TTFLoader().load('fonts/Montserrat-ExtraBold.ttf',json=>{font=new Font(json)});
-const slots=[];
-function slot(i){if(!slots[i]){const n=new THREE.Mesh(undefined,[faceMat,sideMat]);const l=new THREE.Mesh(undefined,lblMat);const g=new THREE.Group();g.add(n,l);numGroup.add(g);slots[i]={g,n,l,ks:'',kl:''}}return slots[i]}
+const numsEl=document.getElementById('nums');let stats=null,values=[];
 const fmt=(v,d)=>v.toFixed(d).replace('.',',');
-let numsOn=false;
-function updateNums(t){
- const c=CAPS.find(c=>t>=c.t0&&t<c.t1);slots.forEach(s=>s.g.visible=false);numsOn=!!(c&&c.nums);
- if(!font||!numsOn)return;
+function updateNums(c,t){
+ const next=c?.nums||null;
+ if(next!==stats){
+  stats=next;
+  numsEl.innerHTML=stats?stats.map(n=>`<div><div class="stat-value"></div><div class="stat-label">${n.l}</div></div>`).join(''):'';
+  values=numsEl.querySelectorAll('.stat-value');
+ }
+ if(!stats)return;
  const len=c.t1-c.t0,p=Math.min(1,(t-c.t0)/Math.min(2.5,len*.4)),e=1-Math.pow(1-p,3);
- const op=Math.max(0,Math.min(1,(t-c.t0)/.8,(c.t1-t)/.8));
- faceMat.uniforms.op.value=sideMat.opacity=lblMat.opacity=op;
- const ws=[];
- c.nums.forEach((n,i)=>{const s=slot(i);s.g.visible=true;
+ numsEl.style.opacity=Math.max(0,Math.min(1,(t-c.t0)/.8,(c.t1-t)/.8));
+ stats.forEach((n,i)=>{
   const str=(n.pre?n.pre+' ':'')+fmt(n.v*e,n.d||0)+(/^[°%]/.test(n.u)?'':' ')+n.u;
-  if(s.ks!==str){s.n.geometry=geo(str,SIZE,30);s.ks=str}
-  const lb=n.l.toUpperCase();if(s.kl!==lb){s.l.geometry=geo(lb,20,0);s.kl=lb}
-  const bn=s.n.geometry.boundingBox,bl=s.l.geometry.boundingBox;
-  ws.push(Math.max(bn.max.x-bn.min.x,bl.max.x-bl.min.x));
-  s.n.position.set(-(bn.max.x+bn.min.x)/2,0,0);s.l.position.set(-(bl.max.x+bl.min.x)/2,-48,20)});
- const gap=120,total=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);let x=-total/2;
- ws.forEach((w,i)=>{slots[i].g.position.x=x+w/2;x+=w+gap});
- const fitS=Math.min(1,1250/total);numGroup.scale.setScalar(fitS);
- numGroup.position.z=NZ-140*(1-op);
+  if(values[i].textContent!==str)values[i].textContent=str;
+ });
 }
 
 // captions
 const capEl=document.getElementById('cap');let capKey='';
-function updateCap(t){const c=CAPS.find(c=>t>=c.t0&&t<c.t1);const k=c?c.k:'';if(k===capKey)return;capKey=k;capEl.classList.remove('on');
+function updateCap(c){const k=c?c.k:'';if(k===capKey)return;capKey=k;capEl.classList.remove('on');
  setTimeout(()=>{if(capKey!==k||!c)return;capEl.innerHTML=`<div class="kicker">${c.k}</div>`+(c.title?`<div class="title">${c.title}</div>`:'')+`<div class="text">${c.text}</div>`;
   void capEl.offsetWidth;capEl.classList.add('on')},450)}
 
 // scroll
-let target=0,cur=0,mx=0,my=0;
+let target=0,cur=0;
 function onScroll(){const H=document.documentElement.scrollHeight-innerHeight;const p=H>0?scrollY/H:0;target=p*(FRAMES-1);
  document.querySelector('#bar i').style.width=(p*100)+'%';document.getElementById('hint').style.opacity=p<.01?1:0}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',fit);fit();onScroll();
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-video.play().catch(()=>{});addEventListener('pointerdown',()=>video.play(),{once:true});
+function playRoom(){if(!document.hidden&&video.paused)video.play().catch(()=>{})}
+playRoom();
+addEventListener('pointerdown',playRoom,{once:true});
+document.addEventListener('visibilitychange',playRoom);
 
-const clock=new THREE.Clock();
 function tick(){requestAnimationFrame(tick);
  cur+=(target-cur)*.12;if(Math.abs(target-cur)<.01)cur=target;
- const t=cur/FPS;showFrame(Math.round(cur));updateNums(t);updateCap(t);
- const tt=clock.getElapsedTime();
- numGroup.rotation.y+=((mx*.25+Math.sin(tt*.45)*.05)-numGroup.rotation.y)*.06;
- numGroup.rotation.x+=((my*.12-.04+Math.sin(tt*.33)*.02)-numGroup.rotation.x)*.06;
+ const t=cur/FPS,c=CAPS.find(c=>t>=c.t0&&t<c.t1);
+ showFrame(Math.round(cur));updateNums(c,t);updateCap(c);
  glowMat.uniforms.col.value.lerp(glowCol,.15);glowMat.uniforms.amt.value=tvMat.uniforms.ready.value*.2;
- renderer.clear();renderer.render(bgScene,ortho);renderer.render(fgScene,ortho);renderer.clearDepth();renderer.render(txtScene,persp)}
+ renderer.clear();renderer.render(bgScene,ortho);renderer.render(fgScene,ortho)}
 tick();
 </script>
 </body>
