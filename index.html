@@ -9,54 +9,58 @@
 @font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-LightSemiExtIt.woff2) format("woff2");font-weight:300;font-style:italic;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
+:root{--gutter:4vw;--logo-width:clamp(270px,35vw,570px);--header-height:calc(32px + var(--logo-width) * 173 / 996)}
 html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#site-header{position:fixed;inset:0 0 auto;z-index:10;height:var(--header-height);display:grid;justify-items:center;padding-top:16px;background:#080808}
 #story{height:1600vh}
-#scene{--gutter:4vw;--logo-width:clamp(300px,38vw,628px);--logo-top:26px;--logo-bottom:calc(var(--logo-top) + var(--logo-width) * 173 / 996);--caption-clearance:max(84px,calc(var(--logo-bottom) + 10px));position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
-#film{display:block;width:100%;height:100%;object-fit:cover}
-#scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000a,#0007 30%,transparent 57%)}
-#credits{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent var(--caption-clearance),black max(calc(var(--caption-clearance) + 30px),18%),black 87%,transparent)}
-#credit-track{width:min(39vw,620px);margin-left:var(--gutter);transform:translateY(calc(36dvh - var(--progress,0) * (100% - 32dvh)))}
+#scene{--caption-clearance:var(--header-height);--track-top:36dvh;--track-end:32dvh;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+#film-frame{position:absolute;inset:calc(var(--header-height) + 4dvh) var(--gutter) 4dvh;display:grid;place-items:center end}
+#film{display:block;width:min(60vw,calc((92dvh - var(--header-height)) * 16 / 9));height:auto;aspect-ratio:16/9;border-radius:12px;box-shadow:0 12px 34px #0009,0 0 0 1px #fff2}
+#credits{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent var(--caption-clearance),black calc(var(--caption-clearance) + 42px),black 87%,transparent)}
+#credit-track{width:min(36vw,620px);margin-left:var(--gutter);transform:translateY(calc(var(--track-top) - var(--progress,0) * (100% - var(--track-end))))}
 #credit-track p{display:grid;align-items:center;min-height:47dvh;color:#fff;font-size:clamp(18px,1.85vw,32px);line-height:1.35;font-weight:300;font-style:italic;text-align:left;text-shadow:0 1px 5px #000}
+#credit-track span{padding:.65em .8em;border-radius:12px;background:#181818d9;backdrop-filter:blur(5px)}
 #bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7e4a,#ffb15c)}
 #hint{position:absolute;right:4vw;bottom:34px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d9c6b0;z-index:5;text-align:center;transition:opacity .4s}
 #hint span{display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#ffb15c,transparent);animation:h 1.6s infinite}
 @keyframes h{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-#load{position:absolute;right:4vw;top:68px;font-size:12px;color:#aaa;z-index:5}
-#brand{position:absolute;left:var(--gutter);top:var(--logo-top);z-index:5;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+#load{position:absolute;right:var(--gutter);top:calc(var(--header-height) + 10px);font-size:12px;color:#aaa;z-index:5}
 #brand img{display:block;width:var(--logo-width);height:auto}
-.language{position:absolute;right:var(--gutter);top:20px;z-index:6;display:flex;gap:2px;padding:3px;border:1px solid #ffffff55;border-radius:24px;background:#080808bb}
+.language{position:absolute;right:var(--gutter);top:50%;transform:translateY(-50%);display:flex;gap:2px;padding:3px;border:1px solid #ffffff55;border-radius:24px;background:#080808bb}
 .language button{min-width:38px;min-height:34px;border:0;border-radius:20px;background:transparent;color:inherit;font:400 13px "Myriad Pro",sans-serif;cursor:pointer}
 .language button[aria-pressed="true"]{background:#fbebd8;color:#151210}
-#model{min-height:100vh;padding:clamp(24px,5vh,56px) 4vw;background:#080808;text-align:center}
+#model{min-height:100vh;padding:calc(var(--header-height) + 20px) var(--gutter) 24px;background:#080808;text-align:center}
 .model-instructions{margin:0 auto 14px;color:#d9c6b0;font-size:14px;line-height:1.35}
 .model-view{position:relative;margin:auto;max-width:1440px;height:clamp(290px,65vh,720px);background:#000}
 .model-view canvas{display:block;width:100%;height:100%;cursor:grab}
 .model-view canvas:active{cursor:grabbing}
 #model-status{position:absolute;inset:0;align-content:center;padding:24px;pointer-events:none}
-@media(max-width:600px){
- #scene::before{background:linear-gradient(90deg,#000a,#0004)}
+@media(max-width:700px){
+ :root{--logo-width:min(300px,77vw);--header-height:calc(64px + var(--logo-width) * 173 / 996)}
+ #site-header{padding-top:10px}
+ .language{top:auto;bottom:5px;transform:none}
+ #scene{--film-width:min(92vw,calc((57dvh - var(--header-height)) * 16 / 9));--caption-clearance:max(var(--header-height),calc(var(--header-height) + 4dvh + var(--film-width) * 9 / 16 - 65px));--track-top:46dvh;--track-end:42dvh}
+ #film-frame{place-items:start center}
+ #film{width:var(--film-width)}
  #credit-track{width:calc(100% - 2 * var(--gutter))}
  #credit-track p{font-size:clamp(18px,5.3vw,24px)}
-}
-@media(max-width:440px){
- #scene{--logo-width:min(300px,92vw);--caption-clearance:calc(var(--logo-bottom) + 60px)}
- .language{top:calc(var(--logo-bottom) + 8px)}
- #load{top:calc(var(--logo-bottom) + 55px)}
 }
 </style>
 </head>
 <body>
-<main>
-<section id="story">
- <div id="scene">
-  <canvas id="film" width="1280" height="720" aria-hidden="true"></canvas>
-  <div id="credits"><div id="credit-track"></div></div>
+<header id="site-header">
   <div id="brand"><img src="media/oil-resource-logo.svg" alt="Оил Ресурс" width="996" height="173"></div>
   <div class="language" role="group" aria-label="Язык">
    <button type="button" data-lang="ru" lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
    <button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
   </div>
+</header>
+<main>
+<section id="story">
+ <div id="scene">
+  <div id="film-frame"><canvas id="film" width="1280" height="720" aria-hidden="true"></canvas></div>
+  <div id="credits"><div id="credit-track"></div></div>
   <div id="load">загрузка 0%</div>
   <div id="hint">Крутите вниз<span></span></div>
   <div id="bar"><i></i></div>
