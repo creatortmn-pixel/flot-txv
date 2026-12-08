@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Флот ТХВ — Оил Ресурс</title>
 <style>
-@font-face{font-family:"Mont";src:url(fonts/Montserrat.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#050505;color:#fbebd8;font-family:"Mont",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #view{position:fixed;inset:0;overflow:hidden;background:#000}
 #room{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #gl{position:absolute;inset:0;width:1920px;height:1080px;display:block}
-#cap{position:absolute;left:50%;top:var(--cap-top);width:min(94vw,1600px);text-align:center;text-wrap:balance;opacity:0;pointer-events:none;font-size:clamp(15px,3.5vw,60px);line-height:1.25;font-weight:500;text-shadow:0 2px 6px #000,0 0 18px #000}
+#cap{position:absolute;left:50%;top:var(--cap-top);width:min(94vw,1600px);text-align:center;text-wrap:balance;opacity:0;pointer-events:none;font-size:clamp(15px,3.5vw,60px);line-height:1.25;font-weight:600;text-shadow:0 2px 6px #000,0 0 18px #000}
 @media(max-width:420px){#cap{width:96vw;font-size:clamp(12px,3.75vw,15px)}}
 #bar{position:fixed;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7e4a,#ffb15c)}
@@ -20,15 +21,14 @@ html,body{background:#050505;color:#fbebd8;font-family:"Mont",-apple-system,"Seg
 #hint span{display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#ffb15c,transparent);animation:h 1.6s infinite}
 @keyframes h{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 #load{position:fixed;right:22px;top:18px;font-size:12px;color:#999;z-index:5}
-#brand{position:fixed;left:4vw;top:26px;z-index:5;display:flex;align-items:flex-end;gap:14px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
-#brand img{height:clamp(34px,3.6vw,56px);width:auto}
-#brand span{font-weight:700;font-size:clamp(22px,2.4vw,36px);line-height:.9;color:#fff;padding-bottom:2px}
+#brand{position:fixed;left:4vw;top:26px;z-index:5;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+#brand img{display:block;width:clamp(150px,19vw,314px);height:auto}
 #scroll{height:1600vh}
 </style>
 </head>
 <body>
 <div id="view"><video id="room" src="media/room.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas></div><p id="cap"></p></div>
-<div id="brand"><img src="media/oil-resource-sign.png" alt="" width="144" height="144"><span>Оил Ресурс</span></div>
+<div id="brand"><img src="media/oil-resource-logo.svg" alt="Оил Ресурс" width="996" height="173"></div>
 <div id="load">загрузка 0%</div>
 <div id="hint">Крутите вниз<span></span></div>
 <div id="bar"><i></i></div>
