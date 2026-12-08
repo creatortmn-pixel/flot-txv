@@ -12,7 +12,8 @@ html,body{background:#050505;color:#fbebd8;font-family:"Mont",-apple-system,"Seg
 #room{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #gl{position:absolute;inset:0;width:1920px;height:1080px;display:block}
-#cap{position:absolute;left:50%;top:var(--cap-top);width:min(90vw,860px);text-align:center;text-wrap:balance;opacity:0;pointer-events:none;font-size:clamp(17px,2.6vw,34px);line-height:1.35;font-weight:500;text-shadow:0 2px 6px #000,0 0 18px #000}
+#cap{position:absolute;left:50%;top:var(--cap-top);width:min(94vw,1600px);text-align:center;text-wrap:balance;opacity:0;pointer-events:none;font-size:clamp(15px,3.5vw,60px);line-height:1.25;font-weight:500;text-shadow:0 2px 6px #000,0 0 18px #000}
+@media(max-width:420px){#cap{width:96vw;font-size:clamp(12px,3.75vw,15px)}}
 #bar{position:fixed;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7e4a,#ffb15c)}
 #hint{position:fixed;right:4vw;bottom:34px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d9c6b0;z-index:5;text-align:center;transition:opacity .4s}
@@ -38,16 +39,16 @@ import * as THREE from 'three';
 
 const FRAMES=879, FPS=12, DUR=FRAMES/FPS;
 const CAPS=[
- {t0:0,t1:8.5,text:"Остаточные запасы традиционной нефти огромны. В Поволжье и Западной Сибири остается от 70 до 90% нефти."},
- {t0:8.5,t1:14,text:"Технология термохимического воздействия (ТТХВ)."},
- {t0:14,t1:26.5,text:"Перегретый пар и сверхкритическая вода. До 550 °C и 55 МПа на устье скважины."},
- {t0:26.5,t1:37,text:"Флот ТТХВ генерирует рабочие агенты на поверхности."},
- {t0:37,t1:49,text:"Теплоноситель уходит в пласт на глубину до 4000 метров."},
- {t0:49,t1:55,text:"В пласте запускается внутрипластовый каталитический ретортинг."},
- {t0:55,t1:62,text:"Коллектор становится гидрофильным, проницаемость растет."},
- {t0:62,t1:66.5,text:"Вязкость и плотность нефти снижаются необратимо."},
- {t0:66.5,t1:70.5,text:"Коэффициент извлечения нефти от 60%."},
- {t0:70.5,t1:DUR,text:"Готовое решение с нефтесервисом и инжинирингом. Мы делаем трудноизвлекаемые запасы доступными."}
+ {t0:0,t1:8.5,text:"Традиционные запасы нефти истощаются. Целые залежи остаются нетронутыми."},
+ {t0:8.5,t1:14,text:"Технология ТермоХимического Воздействия."},
+ {t0:14,t1:26.5,text:"374 °C и 22,1 МПа. Вода становится сверхкритической и растворяет органику."},
+ {t0:26.5,t1:37,text:"Водоподготовка и генератор на поверхности."},
+ {t0:37,t1:49,text:"До 400 °C и 35 МПа. ТЛТ, пакер и термокомпенсатор доставляют теплоноситель в пласт через стандартную скважину."},
+ {t0:49,t1:55,text:"Вязкость нефти в пласте снижается необратимо."},
+ {t0:55,t1:62,text:"Извлечение трудноизвлекаемых запасов до 60%. Скважины служат дольше на годы."},
+ {t0:62,t1:66.5,text:"Подтверждено Сколтехом и КФУ."},
+ {t0:66.5,t1:70.5,text:"Флот ТХВ. Готовое решение с нефтесервисом и инжинирингом."},
+ {t0:70.5,t1:DUR,text:"Мы делаем трудноизвлекаемые запасы доступными."}
 ];
 
 const stage=document.getElementById('stage');
