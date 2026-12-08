@@ -1,19 +1,42 @@
 import {
-  AgXToneMapping, Box3, DirectionalLight, MathUtils, PCFSoftShadowMap, PerspectiveCamera,
-  PMREMGenerator, Scene, Sphere, WebGLRenderer,
+  ACESFilmicToneMapping, Box3, Color, DirectionalLight, MathUtils, Mesh, MeshBasicMaterial,
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, Sphere, VSMShadowMap, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from './vendor/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from './vendor/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from './vendor/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
+
+function makeStudioEnvironment(renderer) {
+  const studio = new Scene();
+  studio.background = new Color().setScalar(0.075);
+  const panel = new PlaneGeometry();
+  for (const [x, y, z, width, height, intensity] of [
+    [1, 11, 9, 16, 4, 4.8],
+    [-4, 7, -14, 16, 4, 9],
+    [-10, 5, -5, 6, 4, 2.4],
+  ]) {
+    const material = new MeshBasicMaterial({ color: new Color().setScalar(intensity) });
+    const light = new Mesh(panel, material);
+    light.position.set(x, y, z);
+    light.scale.set(width, height, 1);
+    light.lookAt(0, 0, 0);
+    studio.add(light);
+  }
+  const pmrem = new PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(studio, 0.02);
+  for (const light of studio.children) light.material.dispose();
+  panel.dispose();
+  pmrem.dispose();
+  return environment;
+}
 
 export async function showInstallation(canvas, { pageScroll = false } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setClearColor(0x000000);
-  renderer.toneMapping = AgXToneMapping;
-  renderer.toneMappingExposure = 0.72;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.59;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = VSMShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
@@ -43,7 +66,7 @@ export async function showInstallation(canvas, { pageScroll = false } = {}) {
   installation.traverse((part) => {
     if (!part.isMesh) return;
     const concrete = part.material.name === 'Concrete';
-    part.material.envMapIntensity = 0.64;
+    part.material.envMapIntensity = concrete ? 0.22 : 0.50;
     part.castShadow = !concrete;
     part.receiveShadow = concrete;
   });
@@ -53,27 +76,24 @@ export async function showInstallation(canvas, { pageScroll = false } = {}) {
 
   function updateEnvironment() {
     environment?.dispose();
-    const pmrem = new PMREMGenerator(renderer);
-    const studio = new RoomEnvironment(renderer);
-    environment = pmrem.fromScene(studio, 0.04);
+    environment = makeStudioEnvironment(renderer);
     scene.environment = environment.texture;
-    studio.dispose();
-    pmrem.dispose();
   }
 
   updateEnvironment();
 
-  const key = new DirectionalLight(0xfff7eb, 2.2);
-  key.position.set(2, 8, 4).setLength(radius * 2);
+  const key = new DirectionalLight(0xfff7eb, 2.35);
+  key.position.set(1, 11, 9).setLength(radius * 2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, {
     left: -radius, right: radius, top: radius, bottom: -radius,
     near: radius, far: radius * 3,
   });
-  key.shadow.normalBias = 0.012;
-  const rim = new DirectionalLight(0xe8efff, 1.05);
-  rim.position.set(-3, 4, -5);
+  key.shadow.bias = -0.001;
+  key.shadow.radius = 7;
+  const rim = new DirectionalLight(0xe8efff, 0.55);
+  rim.position.set(5, 10, -7);
   scene.add(key, rim);
 
   camera.near = radius / 100;
