@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Флот ТХВ — Оил Ресурс</title>
+<link rel="icon" href="media/oil-resource-logo.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -234,13 +235,18 @@ playRoom();
 addEventListener('pointerdown',playRoom,{once:true});
 document.addEventListener('visibilitychange',playRoom);
 
-function tick(){requestAnimationFrame(tick);
- cur+=(target-cur)*.12;if(Math.abs(target-cur)<.01)cur=target;
+let storyVisible=true,previousTime;
+new IntersectionObserver(([entry])=>{storyVisible=entry.isIntersecting}).observe(scene);
+function tick(time){requestAnimationFrame(tick);
+ if(!storyVisible){cur=target;previousTime=time;return}
+ cur+=(target-cur)*(1-Math.pow(.88,(time-(previousTime??time))*.06));
+ previousTime=time;
+ if(Math.abs(target-cur)<.01)cur=target;
  const t=cur/FPS,c=CAPS.find(c=>t>=c.t0&&t<c.t1);
  showFrame(Math.round(cur));updateCap(c,t);
  glowMat.uniforms.col.value.lerp(glowCol,.15);glowMat.uniforms.amt.value=tvMat.uniforms.ready.value*.2;
  renderer.clear();renderer.render(bgScene,ortho);renderer.render(fgScene,ortho)}
-tick();
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>

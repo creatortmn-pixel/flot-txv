@@ -33,7 +33,10 @@ export async function showInstallation(canvas, { pageScroll = false } = {}) {
   canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene: installation } = await loader.loadAsync(new URL('./oil-resource-steam.glb', import.meta.url).href);
+  const modelUrl = new URL('./oil-resource-steam.glb', import.meta.url);
+  const response = await fetch(modelUrl);
+  if (!response.ok) throw new Error(`Could not load ${modelUrl}: HTTP ${response.status}`);
+  const { scene: installation } = await loader.parseAsync(await response.arrayBuffer(), new URL('.', modelUrl).href);
   const bounds = new Box3().setFromObject(installation);
   const { radius, center } = bounds.getBoundingSphere(new Sphere());
   installation.position.sub(center);
@@ -106,12 +109,14 @@ export async function showInstallation(canvas, { pageScroll = false } = {}) {
   resize();
   new ResizeObserver(resize).observe(canvas);
   controls.addEventListener('change', () => { needsRender = true; });
+  let visible = true;
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
   renderer.render(scene, camera);
   let previous;
   renderer.setAnimationLoop((time) => {
-    controls.update(previous === undefined ? 0 : Math.min((time - previous) / 1000, 0.05));
+    if (visible) controls.update(previous === undefined ? 0 : Math.min((time - previous) / 1000, 0.05));
     previous = time;
-    if (needsRender) {
+    if (visible && needsRender) {
       renderer.render(scene, camera);
       needsRender = false;
     }
