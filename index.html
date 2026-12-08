@@ -7,36 +7,43 @@
 <link rel="icon" href="media/oil-resource-logo.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-LightSemiExtIt.woff2) format("woff2");font-weight:300;font-style:italic;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #story{height:1600vh}
-#scene{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
+#scene{--gutter:4vw;--logo-width:clamp(300px,38vw,628px);--logo-top:26px;--logo-bottom:calc(var(--logo-top) + var(--logo-width) * 173 / 996);--caption-clearance:max(84px,calc(var(--logo-bottom) + 10px));position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
 #film{display:block;width:100%;height:100%;object-fit:cover}
-#scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0008,#0004 35%,#0006 70%,#000a)}
-#credits{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent max(84px,9%),black max(112px,18%),black 87%,transparent)}
-#credit-track{transform:translateY(calc(36dvh - var(--progress,0) * (100% - 32dvh)))}
-#credit-track p{display:grid;place-items:center;height:72dvh;padding-inline:5vw;text-align:center;color:#fff;font-size:clamp(24px,min(3.2vw,5dvh),56px);line-height:1.12;font-weight:600;text-shadow:0 2px 7px #000,0 0 26px #000b}
-#credit-track span{width:min(100%,1220px);text-wrap:balance}
-@media(max-width:600px){#credit-track p{font-size:clamp(20px,min(6.5vw,4.2dvh),34px)}}
+#scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000a,#0007 30%,transparent 57%)}
+#credits{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent var(--caption-clearance),black max(calc(var(--caption-clearance) + 30px),18%),black 87%,transparent)}
+#credit-track{width:min(39vw,620px);margin-left:var(--gutter);transform:translateY(calc(36dvh - var(--progress,0) * (100% - 32dvh)))}
+#credit-track p{display:grid;align-items:center;min-height:47dvh;color:#fff;font-size:clamp(18px,1.85vw,32px);line-height:1.35;font-weight:300;font-style:italic;text-align:left;text-shadow:0 1px 5px #000}
 #bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7e4a,#ffb15c)}
 #hint{position:absolute;right:4vw;bottom:34px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d9c6b0;z-index:5;text-align:center;transition:opacity .4s}
 #hint span{display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#ffb15c,transparent);animation:h 1.6s infinite}
 @keyframes h{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 #load{position:absolute;right:4vw;top:68px;font-size:12px;color:#aaa;z-index:5}
-#brand{position:absolute;left:4vw;top:26px;z-index:5;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
-#brand img{display:block;width:clamp(150px,19vw,314px);height:auto}
-.language{position:absolute;right:4vw;top:20px;z-index:6;display:flex;gap:2px;padding:3px;border:1px solid #ffffff55;border-radius:24px;background:#080808bb}
-.language button{min-width:38px;min-height:34px;border:0;border-radius:20px;background:transparent;color:inherit;font:600 13px "Myriad Pro",sans-serif;cursor:pointer}
+#brand{position:absolute;left:var(--gutter);top:var(--logo-top);z-index:5;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+#brand img{display:block;width:var(--logo-width);height:auto}
+.language{position:absolute;right:var(--gutter);top:20px;z-index:6;display:flex;gap:2px;padding:3px;border:1px solid #ffffff55;border-radius:24px;background:#080808bb}
+.language button{min-width:38px;min-height:34px;border:0;border-radius:20px;background:transparent;color:inherit;font:400 13px "Myriad Pro",sans-serif;cursor:pointer}
 .language button[aria-pressed="true"]{background:#fbebd8;color:#151210}
 #model{min-height:100vh;padding:clamp(24px,5vh,56px) 4vw;background:#080808;text-align:center}
-#model h2{font-size:clamp(24px,4vw,48px);font-weight:600;line-height:1.1}
-.model-instructions{margin:8px auto 20px;color:#d9c6b0;line-height:1.35}
+.model-instructions{margin:0 auto 14px;color:#d9c6b0;font-size:14px;line-height:1.35}
 .model-view{position:relative;margin:auto;max-width:1440px;height:clamp(290px,65vh,720px);background:#000}
 .model-view canvas{display:block;width:100%;height:100%;cursor:grab}
 .model-view canvas:active{cursor:grabbing}
 #model-status{position:absolute;inset:0;align-content:center;padding:24px;pointer-events:none}
+@media(max-width:600px){
+ #scene::before{background:linear-gradient(90deg,#000a,#0004)}
+ #credit-track{width:calc(100% - 2 * var(--gutter))}
+ #credit-track p{font-size:clamp(18px,5.3vw,24px)}
+}
+@media(max-width:440px){
+ #scene{--logo-width:min(300px,92vw);--caption-clearance:calc(var(--logo-bottom) + 60px)}
+ .language{top:calc(var(--logo-bottom) + 8px)}
+ #load{top:calc(var(--logo-bottom) + 55px)}
+}
 </style>
 </head>
 <body>
@@ -55,11 +62,10 @@ html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-syste
   <div id="bar"><i></i></div>
  </div>
 </section>
-<section id="model" aria-labelledby="model-title">
- <h2 id="model-title">Паровая установка «Оил Ресурс»</h2>
+<section id="model">
  <p class="model-instructions">Перетаскивайте модель мышью или пальцем. Для масштаба сведите или разведите два пальца.</p>
  <div class="model-view">
-  <canvas role="img" aria-labelledby="model-title"></canvas>
+  <canvas role="img" aria-label="Интерактивная 3D-модель"></canvas>
   <p id="model-status" role="status">Загрузка 3D-модели…</p>
  </div>
 </section>
@@ -69,8 +75,7 @@ html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-syste
 const FRAMES=875;
 const RU=[
  "Остаточные запасы традиционной нефти огромны. Недра Поволжья и Западной Сибири содержат ещё до 70 - 90 % нефти, которая не может быть извлечена с использованием известных методов нефтедобычи.",
- "Для её рентабельной добычи мы разработали технологию термохимического воздействия (ТТХВ), которая для закачки в пласт использует чистые рабочие агенты воздействия (РАВ) в формах перегретого пара и сверхкритической воды, а также на их основе и сложнокомпозиционные РАВ.",
- "Температуры РАВ достигают 550С на устье скважины при давлении до 55 МПа.",
+ "Для её рентабельной добычи мы разработали технологию термохимического воздействия (ТТХВ), которая для закачки в пласт использует чистые рабочие агенты воздействия (РАВ) в формах перегретого пара и сверхкритической воды, а также на их основе и сложнокомпозиционные РАВ. Температуры РАВ достигают 550С на устье скважины при давлении до 55 МПа.",
  "Флот ТТХВ включает наземное и скважинное оборудование, которое генерирует РАВ на дневной поверхности и доставляет теплоноситель в продуктивные пласты на глубину до 4000 метров.",
  "В продуктивных пластах РАВ инициируют процессы внутрипластового каталитического ретортинга, в результате осуществления которых гидрофобность коллектора меняется на гидрофильность, возрастает его проницаемость, необратимо снижается вязкость и плотность нефти.",
  "Коэффициент извлечения нефти достигает 60-ти и более процентов. ТТХВ - готовое решение с нефтесервисом и инжинирингом. Мы делаем трудноизвлекаемые запасы нефти доступными."
@@ -78,18 +83,17 @@ const RU=[
 
 const EN=[
  "Residual reserves of conventional oil are enormous. The subsurface of the Volga region and Western Siberia still holds up to 70–90% of oil that cannot be recovered with known production methods.",
- "To produce it profitably, we developed the Thermochemical Treatment Technology (TCT), which injects clean working agents (WA) into the formation in the form of superheated steam and supercritical water, as well as multicomponent WA based on them.",
- "WA temperatures reach 550 °C at the wellhead at pressures up to 55 MPa.",
+ "To produce it profitably, we developed the Thermochemical Treatment Technology (TCT), which injects clean working agents (WA) into the formation in the form of superheated steam and supercritical water, as well as multicomponent WA based on them. WA temperatures reach 550 °C at the wellhead at pressures up to 55 MPa.",
  "The TCT Fleet includes surface and downhole equipment that generates WA at the surface and delivers the heat carrier to productive formations at depths of up to 4,000 meters.",
  "In productive formations, WA trigger in-situ catalytic retorting, which turns the reservoir rock from hydrophobic to hydrophilic, increases its permeability, and irreversibly reduces oil viscosity and density.",
  "The oil recovery factor reaches 60% and higher. TCT is a turnkey solution with oilfield services and engineering. We make hard-to-recover reserves accessible."
 ];
 const LABELS={
  ru:{title:"Флот ТХВ — Оил Ресурс",brand:"Оил Ресурс",language:"Язык",hint:"Крутите вниз",loading:"загрузка",
-     model:"Паровая установка «Оил Ресурс»",instructions:"Перетаскивайте модель мышью или пальцем. Для масштаба сведите или разведите два пальца.",
+     model:"Интерактивная 3D-модель",instructions:"Перетаскивайте модель мышью или пальцем. Для масштаба сведите или разведите два пальца.",
      modelLoading:"Загрузка 3D-модели…",modelError:"Не удалось загрузить 3D-модель. Обновите страницу или откройте её в браузере с поддержкой WebGL."},
  en:{title:"TCT Fleet — Oil Resource",brand:"Oil Resource",language:"Language",hint:"Scroll down",loading:"Loading",
-     model:"Oil Resource Steam Installation",instructions:"Drag with a mouse or one finger to rotate. Pinch with two fingers to zoom.",
+     model:"Interactive 3D model",instructions:"Drag with a mouse or one finger to rotate. Pinch with two fingers to zoom.",
      modelLoading:"Loading the 3D model…",modelError:"Could not load the 3D model. Reload the page or use a browser that supports WebGL."}
 };
 const track=document.getElementById('credit-track'),loadEl=document.getElementById('load');
@@ -111,7 +115,7 @@ function setLanguage(next){
  languageSwitch.setAttribute('aria-label',labels.language);
  buttons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.lang===lang));
  document.getElementById('hint').firstChild.nodeValue=labels.hint;
- document.getElementById('model-title').textContent=labels.model;
+ modelView.querySelector('canvas').setAttribute('aria-label',labels.model);
  document.querySelector('.model-instructions').textContent=labels.instructions;
  modelStatus.textContent=modelFailed?labels.modelError:labels.modelLoading;
  captions.forEach((caption,i)=>{caption.textContent=(lang==='en'?EN:RU)[i]});
