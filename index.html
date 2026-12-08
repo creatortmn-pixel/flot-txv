@@ -16,13 +16,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(media/r
 #page-backdrop{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1}
 #site-header{position:fixed;inset:0 0 auto;z-index:10;height:var(--header-height);display:grid;justify-items:center;padding-top:16px;background:#080808a6}
 #story{height:1600vh}
-#scene{--caption-clearance:var(--header-height);--track-top:36dvh;--track-end:32dvh;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+#scene{--film-base-width:min(60vw,calc((92dvh - var(--header-height)) * 16 / 9));--film-width:calc(var(--film-base-width) * .7);--caption-clearance:var(--header-height);--track-top:36dvh;--track-end:32dvh;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 #film-frame{position:absolute;inset:calc(var(--header-height) + 4dvh) var(--gutter) 4dvh;display:grid;place-items:center end}
-#film{display:block;width:min(60vw,calc((92dvh - var(--header-height)) * 16 / 9));height:auto;aspect-ratio:16/9;border-radius:12px;box-shadow:0 12px 34px #0009,0 0 0 1px #fff2}
+#film{display:block;width:var(--film-width);height:auto;aspect-ratio:16/9;border-radius:12px;box-shadow:0 12px 34px #0009,0 0 0 1px #fff2}
 #credits{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent var(--caption-clearance),black calc(var(--caption-clearance) + 42px),black 87%,transparent)}
 #credit-track{width:min(36vw,620px);margin-left:var(--gutter);transform:translateY(calc(var(--track-top) - var(--progress,0) * (100% - var(--track-end))))}
 #credit-track p{display:grid;align-items:center;min-height:47dvh;color:#fff;font-size:clamp(18px,1.85vw,32px);line-height:1.35;font-weight:300;font-style:italic;text-align:left;text-shadow:0 1px 5px #000}
-#credit-track span{padding:.65em .8em;border-radius:12px;background:#181818d9;backdrop-filter:blur(5px)}
 #bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7e4a,#ffb15c)}
 #hint{position:absolute;right:4vw;bottom:34px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d9c6b0;z-index:5;text-align:center;transition:opacity .4s}
@@ -45,9 +44,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(media/r
  body::before{background-image:url(media/rock-strata-mobile.jpg)}
  #site-header{padding-top:10px}
  .language{top:auto;bottom:5px;transform:none}
- #scene{--film-width:min(92vw,calc((57dvh - var(--header-height)) * 16 / 9));--caption-clearance:max(var(--header-height),calc(var(--header-height) + 4dvh + var(--film-width) * 9 / 16 - 65px));--track-top:46dvh;--track-end:42dvh}
+ #scene{--film-base-width:min(92vw,calc((57dvh - var(--header-height)) * 16 / 9));--caption-clearance:max(var(--header-height),calc(var(--header-height) + 4dvh + var(--film-width) * 9 / 16 - 65px));--track-top:46dvh;--track-end:42dvh}
  #film-frame{place-items:start center}
- #film{width:var(--film-width)}
  #credit-track{width:calc(100% - 2 * var(--gutter))}
  #credit-track p{font-size:clamp(18px,5.3vw,24px)}
 }
