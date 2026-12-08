@@ -14,7 +14,7 @@ async function showInstallation() {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setClearColor(0x000000);
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.8;
+  renderer.toneMappingExposure = 0.66;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(34);
