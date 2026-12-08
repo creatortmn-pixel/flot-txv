@@ -7,10 +7,7 @@ import { RoomEnvironment } from './vendor/examples/jsm/environments/RoomEnvironm
 import { MeshoptDecoder } from './vendor/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 
-const canvas = document.querySelector('canvas');
-const status = document.querySelector('#status');
-
-async function showInstallation() {
+export async function showInstallation(canvas, { pageScroll = false } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setClearColor(0x000000);
   renderer.toneMapping = AgXToneMapping;
@@ -23,6 +20,11 @@ async function showInstallation() {
   const scene = new Scene();
   const camera = new PerspectiveCamera(34);
   const controls = new OrbitControls(camera, canvas);
+  if (pageScroll) {
+    canvas.addEventListener('wheel', (event) => {
+      if (!event.ctrlKey) event.stopImmediatePropagation();
+    }, { capture: true, passive: true });
+  }
   controls.enablePan = false;
   controls.enableDamping = true;
   controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,7 +33,7 @@ async function showInstallation() {
   canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene: installation } = await loader.loadAsync('./oil-resource-steam.glb');
+  const { scene: installation } = await loader.loadAsync(new URL('./oil-resource-steam.glb', import.meta.url).href);
   const bounds = new Box3().setFromObject(installation);
   const { radius, center } = bounds.getBoundingSphere(new Sphere());
   installation.position.sub(center);
@@ -114,10 +116,4 @@ async function showInstallation() {
       needsRender = false;
     }
   });
-  status.hidden = true;
 }
-
-showInstallation().catch((error) => {
-  console.error(error);
-  status.textContent = 'Не удалось загрузить 3D-модель. Обновите страницу или откройте её в браузере с поддержкой WebGL.';
-});

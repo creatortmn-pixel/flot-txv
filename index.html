@@ -9,54 +9,141 @@
 @font-face{font-family:"Myriad Pro";src:url(fonts/MyriadPro-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-#view{position:fixed;inset:0;overflow:hidden;background:#000}
+#story{height:1600vh}
+#scene{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
+#view{position:absolute;inset:0;overflow:hidden}
+#view:after{content:"";position:absolute;inset:47% 0 0;z-index:1;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 #room{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #gl{position:absolute;inset:0;width:1920px;height:1080px;display:block}
-#cap{position:absolute;left:50%;top:var(--cap-top);width:min(94vw,1600px);text-align:center;text-wrap:balance;opacity:0;pointer-events:none;font-size:clamp(15px,3.5vw,60px);line-height:1.25;font-weight:600;text-shadow:0 2px 6px #000,0 0 18px #000}
-@media(max-width:420px){#cap{width:96vw;font-size:clamp(12px,3.75vw,15px)}}
-#bar{position:fixed;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
+#cap{position:absolute;left:50%;top:var(--cap-top);z-index:2;width:min(90vw,960px);text-align:center;text-wrap:balance;opacity:0;pointer-events:none;font-size:clamp(16px,min(2.45vw,4.3vh),32px);line-height:1.3;font-weight:400;text-shadow:0 2px 6px #000,0 0 18px #000}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08);z-index:5}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7e4a,#ffb15c)}
-#hint{position:fixed;right:4vw;bottom:34px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d9c6b0;z-index:5;text-align:center;transition:opacity .4s}
+#hint{position:absolute;right:4vw;bottom:34px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d9c6b0;z-index:5;text-align:center;transition:opacity .4s}
 #hint span{display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#ffb15c,transparent);animation:h 1.6s infinite}
 @keyframes h{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-#load{position:fixed;right:22px;top:18px;font-size:12px;color:#999;z-index:5}
-#brand{position:fixed;left:4vw;top:26px;z-index:5;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+#load{position:absolute;right:4vw;top:68px;font-size:12px;color:#aaa;z-index:5}
+#brand{position:absolute;left:4vw;top:26px;z-index:5;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
 #brand img{display:block;width:clamp(150px,19vw,314px);height:auto}
-#scroll{height:1600vh}
+.language{position:absolute;right:4vw;top:20px;z-index:6;display:flex;gap:2px;padding:3px;border:1px solid #ffffff55;border-radius:24px;background:#080808bb}
+.language button{min-width:38px;min-height:34px;border:0;border-radius:20px;background:transparent;color:inherit;font:600 13px "Myriad Pro",sans-serif;cursor:pointer}
+.language button[aria-pressed="true"]{background:#fbebd8;color:#151210}
+#model{min-height:100vh;padding:clamp(24px,5vh,56px) 4vw;background:#080808;text-align:center}
+#model h2{font-size:clamp(24px,4vw,48px);font-weight:600;line-height:1.1}
+.model-instructions{margin:8px auto 20px;color:#d9c6b0;line-height:1.35}
+.model-view{position:relative;margin:auto;max-width:1440px;height:clamp(290px,65vh,720px);background:#000}
+.model-view canvas{display:block;width:100%;height:100%;cursor:grab}
+.model-view canvas:active{cursor:grabbing}
+#model-status{position:absolute;inset:0;align-content:center;padding:24px;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="view"><video id="room" src="media/room.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas></div><p id="cap"></p></div>
-<div id="brand"><img src="media/oil-resource-logo.svg" alt="Оил Ресурс" width="996" height="173"></div>
-<div id="load">загрузка 0%</div>
-<div id="hint">Крутите вниз<span></span></div>
-<div id="bar"><i></i></div>
-<div id="scroll"></div>
+<main>
+<section id="story">
+ <div id="scene">
+  <div id="view"><video id="room" src="media/room.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas></div><p id="cap"></p></div>
+  <div id="brand"><img src="media/oil-resource-logo.svg" alt="Оил Ресурс" width="996" height="173"></div>
+  <div class="language" role="group" aria-label="Язык">
+   <button type="button" data-lang="ru" lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+   <button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
+  <div id="load">загрузка 0%</div>
+  <div id="hint">Крутите вниз<span></span></div>
+  <div id="bar"><i></i></div>
+ </div>
+</section>
+<section id="model" aria-labelledby="model-title">
+ <h2 id="model-title">Паровая установка «Оил Ресурс»</h2>
+ <p class="model-instructions">Перетаскивайте модель мышью или пальцем. Для масштаба сведите или разведите два пальца.</p>
+ <div class="model-view">
+  <canvas role="img" aria-labelledby="model-title"></canvas>
+  <p id="model-status" role="status">Загрузка 3D-модели…</p>
+ </div>
+</section>
+</main>
 <script type="importmap">{"imports":{"three":"./js/three/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 
-const FRAMES=879, FPS=12, DUR=FRAMES/FPS;
+const FRAMES=875, FPS=12, DUR=FRAMES/FPS;
 const CAPS=[
- {t0:0,t1:8.5,text:"Традиционные запасы нефти истощаются. Целые залежи остаются нетронутыми."},
- {t0:8.5,t1:14,text:"Технология ТермоХимического Воздействия."},
- {t0:14,t1:26.5,text:"374 °C и 22,1 МПа. Вода становится сверхкритической и растворяет органику."},
- {t0:26.5,t1:37,text:"Водоподготовка и генератор на поверхности."},
- {t0:37,t1:49,text:"До 400 °C и 35 МПа. ТЛТ, пакер и термокомпенсатор доставляют теплоноситель в пласт через стандартную скважину."},
- {t0:49,t1:55,text:"Вязкость нефти в пласте снижается необратимо."},
- {t0:55,t1:62,text:"Извлечение трудноизвлекаемых запасов до 60%. Скважины служат дольше на годы."},
- {t0:62,t1:66.5,text:"Подтверждено Сколтехом и КФУ."},
- {t0:66.5,t1:70.5,text:"Флот ТХВ. Готовое решение с нефтесервисом и инжинирингом."},
- {t0:70.5,t1:DUR,text:"Мы делаем трудноизвлекаемые запасы доступными."}
+ {t0:0,t1:8.5,text:"Остаточные запасы традиционной нефти огромны. Недра Поволжья и Западной Сибири содержат ещё до 70 - 90 % нефти, которая не может быть извлечена с использованием известных методов нефтедобычи."},
+ {t0:8.5,t1:19.5,text:"Для её рентабельной добычи мы разработали технологию термохимического воздействия (ТТХВ), которая для закачки в пласт использует чистые рабочие агенты воздействия (РАВ) в формах перегретого пара и сверхкритической воды, а также на их основе и сложнокомпозиционные РАВ."},
+ {t0:19.5,t1:27,text:"Температуры РАВ достигают 550С на устье скважины при давлении до 55 МПа."},
+ {t0:27,t1:48,text:"Флот ТТХВ включает наземное и скважинное оборудование, которое генерирует РАВ на дневной поверхности и доставляет теплоноситель в продуктивные пласты на глубину до 4000 метров."},
+ {t0:48,t1:66.5,text:"В продуктивных пластах РАВ инициируют процессы внутрипластового каталитического ретортинга, в результате осуществления которых гидрофобность коллектора меняется на гидрофильность, возрастает его проницаемость, необратимо снижается вязкость и плотность нефти."},
+ {t0:66.5,t1:DUR,text:"Коэффициент извлечения нефти достигает 60-ти и более процентов. ТТХВ - готовое решение с нефтесервисом и инжинирингом. Мы делаем трудноизвлекаемые запасы нефти доступными."}
 ];
 
-const stage=document.getElementById('stage');
+const EN=[
+ "Residual reserves of conventional oil are enormous. The subsurface of the Volga region and Western Siberia still holds up to 70–90% of oil that cannot be recovered with known production methods.",
+ "To produce it profitably, we developed the Thermochemical Treatment Technology (TCT), which injects clean working agents (WA) into the formation in the form of superheated steam and supercritical water, as well as multicomponent WA based on them.",
+ "WA temperatures reach 550 °C at the wellhead at pressures up to 55 MPa.",
+ "The TCT Fleet includes surface and downhole equipment that generates WA at the surface and delivers the heat carrier to productive formations at depths of up to 4,000 meters.",
+ "In productive formations, WA trigger in-situ catalytic retorting, which turns the reservoir rock from hydrophobic to hydrophilic, increases its permeability, and irreversibly reduces oil viscosity and density.",
+ "The oil recovery factor reaches 60% and higher. TCT is a turnkey solution with oilfield services and engineering. We make hard-to-recover reserves accessible."
+];
+const LABELS={
+ ru:{title:"Флот ТХВ — Оил Ресурс",brand:"Оил Ресурс",language:"Язык",hint:"Крутите вниз",loading:"загрузка",
+     model:"Паровая установка «Оил Ресурс»",instructions:"Перетаскивайте модель мышью или пальцем. Для масштаба сведите или разведите два пальца.",
+     modelLoading:"Загрузка 3D-модели…",modelError:"Не удалось загрузить 3D-модель. Обновите страницу или откройте её в браузере с поддержкой WebGL."},
+ en:{title:"TCT Fleet — Oil Resource",brand:"Oil Resource",language:"Language",hint:"Scroll down",loading:"Loading",
+     model:"Oil Resource Steam Installation",instructions:"Drag with a mouse or one finger to rotate. Pinch with two fingers to zoom.",
+     modelLoading:"Loading the 3D model…",modelError:"Could not load the 3D model. Reload the page or use a browser that supports WebGL."}
+};
+const capEl=document.getElementById('cap'),loadEl=document.getElementById('load');
+const languageSwitch=document.querySelector('.language'),buttons=languageSwitch.querySelectorAll('button');
+const modelView=document.querySelector('.model-view'),modelStatus=document.getElementById('model-status');
+let activeCap=null,lang='ru',loaded=0,modelFailed=false;
+const captionText=c=>!c?'':lang==='en'?EN[CAPS.indexOf(c)]:c.text;
+function updateLoad(){loadEl.textContent=loaded<FRAMES?LABELS[lang].loading+' '+Math.round(loaded/FRAMES*100)+'%':''}
+function setLanguage(next){
+ lang=next==='en'?'en':'ru';
+ const labels=LABELS[lang];
+ document.documentElement.lang=lang;
+ document.title=labels.title;
+ document.querySelector('#brand img').alt=labels.brand;
+ languageSwitch.setAttribute('aria-label',labels.language);
+ buttons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.lang===lang));
+ document.getElementById('hint').firstChild.nodeValue=labels.hint;
+ document.getElementById('model-title').textContent=labels.model;
+ document.querySelector('.model-instructions').textContent=labels.instructions;
+ modelStatus.textContent=modelFailed?labels.modelError:labels.modelLoading;
+ capEl.textContent=captionText(activeCap);
+ updateLoad();
+}
+function storedLanguage(){try{return localStorage.getItem('flot-txv-lang')}catch{return null}}
+const url=new URL(location.href);
+const requestedLang=url.searchParams.get('lang');
+setLanguage(requestedLang==='ru'||requestedLang==='en'?requestedLang:storedLanguage());
+buttons.forEach(button=>button.addEventListener('click',()=>{
+ setLanguage(button.dataset.lang);
+ url.searchParams.set('lang',lang);
+ history.replaceState(history.state,'',url);
+ try{localStorage.setItem('flot-txv-lang',lang)}catch{}
+}));
+
+const observer=new IntersectionObserver(async ([entry])=>{
+ if(!entry.isIntersecting)return;
+ observer.disconnect();
+ try {
+  const {showInstallation}=await import('./steam/viewer.js');
+  await showInstallation(modelView.querySelector('canvas'),{pageScroll:true});
+  modelStatus.hidden=true;
+ } catch(error) {
+  console.error(error);
+  modelFailed=true;
+  modelStatus.textContent=LABELS[lang].modelError;
+ }
+},{rootMargin:'320px 0px'});
+observer.observe(modelView);
+
+const story=document.getElementById('story'),scene=document.getElementById('scene'),stage=document.getElementById('stage');
 let capTravel=0;
-function fit(){const s=Math.max(innerWidth/1920,innerHeight/1080),y=(innerHeight-1080*s)/2;
- stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${y}px) scale(${s})`;
- const capTop=y+(Math.max(C[2][1],C[3][1])+16)*s;
- capEl.style.setProperty('--cap-top',capTop+'px');capTravel=innerHeight-capTop+16;
+function fit(){const w=scene.clientWidth,h=scene.clientHeight,s=Math.max(w/1920,h/1080),y=(h-1080*s)/2;
+ stage.style.transform=`translate(${(w-1920*s)/2}px,${y}px) scale(${s})`;
+ const capTop=y+(Math.max(C[2][1],C[3][1])+38)*s;
+ capEl.style.setProperty('--cap-top',capTop+'px');capTravel=h-capTop+16;
  renderer.setPixelRatio(Math.min(2,s*devicePixelRatio));renderer.setSize(1920,1080,false)}
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true});
 renderer.autoClear=false;
@@ -109,9 +196,9 @@ bgScene.add(quad(glowMat,C[0][0]-380,C[0][1]-180,C[1][0]+380,C[2][1]+260,1));
 bgScene.add(tv);
 
 // frames of the screen video
-const imgs=new Array(FRAMES);let loaded=0,last=-1;
+const imgs=new Array(FRAMES);let last=-1;
 const avgC=document.createElement('canvas');avgC.width=avgC.height=4;const avgX=avgC.getContext('2d',{willReadFrequently:true});
-function load(i){const im=new Image();im.onload=()=>{im.ok=1;loaded++;document.getElementById('load').textContent=loaded<FRAMES?`загрузка ${Math.round(loaded/FRAMES*100)}%`:'';last=-1};
+function load(i){const im=new Image();im.onload=()=>{im.ok=1;loaded++;updateLoad();last=-1};
  im.src=`frames/${String(i+1).padStart(4,'0')}.jpg`;imgs[i]=im}
 const order=[],seen=new Set();for(let s=32;s>=1;s=s>>1){for(let i=0;i<FRAMES;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}}
 order.forEach(load);
@@ -123,13 +210,11 @@ function showFrame(i){if(i===last)return;const im=nearest(i);if(!im)return;if(im
  glowCol.setRGB(r/4080,g/4080,b/4080)}
 
 // captions
-const capEl=document.getElementById('cap');
-let activeCap=null;
 const clamp01=x=>Math.max(0,Math.min(1,x));
 function updateCap(c,t){
  if(c!==activeCap){
   activeCap=c;
-  capEl.textContent=c?.text||'';
+  capEl.textContent=captionText(c);
  }
  if(!c){capEl.style.opacity=0;return}
  const end=Math.min(c.t1,(FRAMES-1)/FPS);
@@ -141,9 +226,9 @@ function updateCap(c,t){
 
 // scroll
 let target=0,cur=0;
-function onScroll(){const H=document.documentElement.scrollHeight-innerHeight;const p=H>0?scrollY/H:0;target=p*(FRAMES-1);
+function onScroll(){const H=story.offsetHeight-scene.clientHeight;const p=H>0?clamp01(scrollY/H):0;target=p*(FRAMES-1);
  document.querySelector('#bar i').style.width=(p*100)+'%';document.getElementById('hint').style.opacity=p<.01?1:0}
-addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',fit);fit();onScroll();
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{fit();onScroll()});fit();onScroll();
 function playRoom(){if(!document.hidden&&video.paused)video.play().catch(()=>{})}
 playRoom();
 addEventListener('pointerdown',playRoom,{once:true});

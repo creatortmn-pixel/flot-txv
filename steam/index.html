@@ -24,6 +24,16 @@
     <p id="status" role="status">Загрузка 3D-модели…</p>
     <noscript><p>Включите JavaScript, чтобы посмотреть 3D-модель.</p></noscript>
   </main>
-  <script type="module" src="./viewer.js"></script>
+  <script type="module">
+    import { showInstallation } from './viewer.js';
+    const status = document.querySelector('#status');
+    try {
+      await showInstallation(document.querySelector('canvas'));
+      status.hidden = true;
+    } catch (error) {
+      console.error(error);
+      status.textContent = 'Не удалось загрузить 3D-модель. Обновите страницу или откройте её в браузере с поддержкой WebGL.';
+    }
+  </script>
 </body>
 </html>
