@@ -11,7 +11,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--gutter:4vw;--logo-width:clamp(270px,35vw,570px);--header-height:calc(32px + var(--logo-width) * 173 / 996)}
 html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-#site-header{position:fixed;inset:0 0 auto;z-index:10;height:var(--header-height);display:grid;justify-items:center;padding-top:16px;background:#080808}
+body{isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(media/rock-strata.jpg) center/cover no-repeat}
+#site-header{position:fixed;inset:0 0 auto;z-index:10;height:var(--header-height);display:grid;justify-items:center;padding-top:16px;background:#080808a6}
 #story{height:1600vh}
 #scene{--caption-clearance:var(--header-height);--track-top:36dvh;--track-end:32dvh;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 #film-frame{position:absolute;inset:calc(var(--header-height) + 4dvh) var(--gutter) 4dvh;display:grid;place-items:center end}
@@ -26,11 +28,12 @@ html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-syste
 #hint span{display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#ffb15c,transparent);animation:h 1.6s infinite}
 @keyframes h{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 #load{position:absolute;right:var(--gutter);top:calc(var(--header-height) + 10px);font-size:12px;color:#aaa;z-index:5}
+#brand{display:grid;place-items:center;height:calc(var(--logo-width) * 173 / 996)}
 #brand img{display:block;width:var(--logo-width);height:auto}
 .language{position:absolute;right:var(--gutter);top:50%;transform:translateY(-50%);display:flex;gap:2px;padding:3px;border:1px solid #ffffff55;border-radius:24px;background:#080808bb}
 .language button{min-width:38px;min-height:34px;border:0;border-radius:20px;background:transparent;color:inherit;font:400 13px "Myriad Pro",sans-serif;cursor:pointer}
 .language button[aria-pressed="true"]{background:#fbebd8;color:#151210}
-#model{min-height:100vh;padding:calc(var(--header-height) + 20px) var(--gutter) 24px;background:#080808;text-align:center}
+#model{min-height:100vh;padding:calc(var(--header-height) + 20px) var(--gutter) 24px;text-align:center}
 .model-instructions{margin:0 auto 14px;color:#d9c6b0;font-size:14px;line-height:1.35}
 .model-view{position:relative;margin:auto;max-width:1440px;height:clamp(290px,65vh,720px);background:#000}
 .model-view canvas{display:block;width:100%;height:100%;cursor:grab}
@@ -38,6 +41,7 @@ html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-syste
 #model-status{position:absolute;inset:0;align-content:center;padding:24px;pointer-events:none}
 @media(max-width:700px){
  :root{--logo-width:min(300px,77vw);--header-height:calc(64px + var(--logo-width) * 173 / 996)}
+ body::before{background-image:url(media/rock-strata-mobile.jpg)}
  #site-header{padding-top:10px}
  .language{top:auto;bottom:5px;transform:none}
  #scene{--film-width:min(92vw,calc((57dvh - var(--header-height)) * 16 / 9));--caption-clearance:max(var(--header-height),calc(var(--header-height) + 4dvh + var(--film-width) * 9 / 16 - 65px));--track-top:46dvh;--track-end:42dvh}
@@ -107,6 +111,7 @@ const captions=RU.map(()=>{
  return text;
 });
 const languageSwitch=document.querySelector('.language'),buttons=languageSwitch.querySelectorAll('button');
+const brand=document.querySelector('#brand img');
 const modelView=document.querySelector('.model-view'),modelStatus=document.getElementById('model-status');
 let lang='ru',loaded=0,modelFailed=false;
 function updateLoad(){loadEl.textContent=loaded<FRAMES?LABELS[lang].loading+' '+Math.round(loaded/FRAMES*100)+'%':''}
@@ -115,7 +120,9 @@ function setLanguage(next){
  const labels=LABELS[lang];
  document.documentElement.lang=lang;
  document.title=labels.title;
- document.querySelector('#brand img').alt=labels.brand;
+ brand.alt=labels.brand;
+ const logo=lang==='en'?'media/oil-resource-logo-en.webp':'media/oil-resource-logo.svg';
+ if(brand.getAttribute('src')!==logo)brand.src=logo;
  languageSwitch.setAttribute('aria-label',labels.language);
  buttons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.lang===lang));
  document.getElementById('hint').firstChild.nodeValue=labels.hint;
