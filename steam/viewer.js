@@ -1,5 +1,5 @@
 import {
-  ACESFilmicToneMapping, Box3, DirectionalLight, MathUtils, PerspectiveCamera,
+  AgXToneMapping, Box3, DirectionalLight, MathUtils, PCFSoftShadowMap, PerspectiveCamera,
   PMREMGenerator, Scene, Sphere, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from './vendor/examples/jsm/controls/OrbitControls.js';
@@ -13,8 +13,12 @@ const status = document.querySelector('#status');
 async function showInstallation() {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setClearColor(0x000000);
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.66;
+  renderer.toneMapping = AgXToneMapping;
+  renderer.toneMappingExposure = 0.72;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(34);
@@ -31,6 +35,13 @@ async function showInstallation() {
   const bounds = new Box3().setFromObject(installation);
   const { radius, center } = bounds.getBoundingSphere(new Sphere());
   installation.position.sub(center);
+  installation.traverse((part) => {
+    if (!part.isMesh) return;
+    const concrete = part.material.name === 'Concrete';
+    part.material.envMapIntensity = 0.64;
+    part.castShadow = !concrete;
+    part.receiveShadow = concrete;
+  });
   scene.add(installation);
 
   let environment;
@@ -39,7 +50,7 @@ async function showInstallation() {
     environment?.dispose();
     const pmrem = new PMREMGenerator(renderer);
     const studio = new RoomEnvironment(renderer);
-    environment = pmrem.fromScene(studio, 0.08);
+    environment = pmrem.fromScene(studio, 0.04);
     scene.environment = environment.texture;
     studio.dispose();
     pmrem.dispose();
@@ -47,9 +58,16 @@ async function showInstallation() {
 
   updateEnvironment();
 
-  const key = new DirectionalLight(0xfff4e5, 1.35);
-  key.position.set(3, 7, 5);
-  const rim = new DirectionalLight(0xe8efff, 0.85);
+  const key = new DirectionalLight(0xfff7eb, 2.2);
+  key.position.set(2, 8, 4).setLength(radius * 2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, {
+    left: -radius, right: radius, top: radius, bottom: -radius,
+    near: radius, far: radius * 3,
+  });
+  key.shadow.normalBias = 0.012;
+  const rim = new DirectionalLight(0xe8efff, 1.05);
   rim.position.set(-3, 4, -5);
   scene.add(key, rim);
 
@@ -62,6 +80,7 @@ async function showInstallation() {
 
   canvas.addEventListener('webglcontextrestored', () => {
     updateEnvironment();
+    renderer.shadowMap.needsUpdate = true;
     needsRender = true;
   });
 
