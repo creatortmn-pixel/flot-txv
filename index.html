@@ -13,6 +13,7 @@
 html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 body{isolation:isolate}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(media/rock-strata.jpg) center/cover no-repeat}
+#page-backdrop{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1}
 #site-header{position:fixed;inset:0 0 auto;z-index:10;height:var(--header-height);display:grid;justify-items:center;padding-top:16px;background:#080808a6}
 #story{height:1600vh}
 #scene{--caption-clearance:var(--header-height);--track-top:36dvh;--track-end:32dvh;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
@@ -53,6 +54,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(media/r
 </style>
 </head>
 <body>
+<video id="page-backdrop" poster="media/drops-backdrop-poster.jpg" autoplay muted loop playsinline aria-hidden="true" hidden></video>
 <header id="site-header">
   <div id="brand"><img src="media/oil-resource-logo.svg" alt="Оил Ресурс" width="996" height="173"></div>
   <div class="language" role="group" aria-label="Язык">
@@ -142,6 +144,23 @@ buttons.forEach(button=>button.addEventListener('click',()=>{
  history.replaceState(history.state,'',url);
  try{localStorage.setItem('flot-txv-lang',lang)}catch{}
 }));
+
+const backdrop=document.getElementById('page-backdrop');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function updateBackdrop(){
+ if(reducedMotion.matches){
+  backdrop.hidden=true;
+  backdrop.removeAttribute('src');
+  backdrop.load();
+ }else{
+  backdrop.src='media/drops-backdrop.mp4';
+  backdrop.hidden=false;
+  backdrop.play().catch(error=>{if(error.name!=='AbortError')backdrop.hidden=true});
+ }
+}
+backdrop.addEventListener('error',()=>{backdrop.hidden=true});
+reducedMotion.addEventListener('change',updateBackdrop);
+if(!reducedMotion.matches)updateBackdrop();
 
 const observer=new IntersectionObserver(async ([entry])=>{
  if(!entry.isIntersecting)return;
