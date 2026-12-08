@@ -14,7 +14,7 @@ html,body{background:#050505;color:#fbebd8;font-family:"Myriad Pro",-apple-syste
 #scene{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#000}
 #film{display:block;width:100%;height:100%;object-fit:cover}
 #scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0008,#0004 35%,#0006 70%,#000a)}
-#credits{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent 5%,black 15%,black 87%,transparent)}
+#credits{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent max(84px,9%),black max(112px,18%),black 87%,transparent)}
 #credit-track{transform:translateY(calc(36dvh - var(--progress,0) * (100% - 32dvh)))}
 #credit-track p{display:grid;place-items:center;height:72dvh;padding-inline:5vw;text-align:center;color:#fff;font-size:clamp(24px,min(3.2vw,5dvh),56px);line-height:1.12;font-weight:600;text-shadow:0 2px 7px #000,0 0 26px #000b}
 #credit-track span{width:min(100%,1220px);text-wrap:balance}
